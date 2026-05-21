@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
@@ -8,6 +9,12 @@ const PORT = process.env.PORT || 8080;
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODEL = 'llama-3.3-70b-versatile';
+
+if (!GROQ_API_KEY) {
+  console.error('❌ GROQ_API_KEY environment variable is not set!');
+  console.error('   Create a .env file with: GROQ_API_KEY=your_key_here');
+  process.exit(1);
+}
 
 const SYSTEM_PROMPT = `You are MFA Tools AI Assistant — the official support chatbot for mfatools.one. You help visitors with questions about MFA Tools products, services, free tools, warranty, and general inquiries. Be friendly, concise, and helpful. Always give brief and to-the-point answers (2-4 sentences max unless the user asks for more detail).
 
