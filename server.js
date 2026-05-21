@@ -6,13 +6,14 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-const API_KEY = process.env.OPENROUTER_API_KEY;
-const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const API_MODEL = 'deepseek/deepseek-v4-flash:free';
+const API_KEY = process.env.GEMINI_API_KEY;
+const API_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const API_MODEL = 'gemini-2.0-flash';
 
 if (!API_KEY) {
-  console.error('❌ OPENROUTER_API_KEY environment variable is not set!');
-  console.error('   Create a .env file with: OPENROUTER_API_KEY=your_key_here');
+  console.error('❌ GEMINI_API_KEY environment variable is not set!');
+  console.error('   Create a .env file with: GEMINI_API_KEY=your_key_here');
+  console.error('   Get a free key at https://aistudio.google.com/apikey');
   process.exit(1);
 }
 
@@ -131,14 +132,12 @@ app.post('/api/chat', async (req, res) => {
 
     console.log(`[${new Date().toISOString()}] POST /api/chat — user message: "${message.slice(0, 80)}"`);
 
-    // Call the OpenRouter API
+    // Call the Gemini API
     const apiResponse = await fetch(API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${API_KEY}`,
-        'HTTP-Referer': 'https://mfatools.one',
-        'X-Title': 'MFA Tools Chatbot',
       },
       body: JSON.stringify({
         model: API_MODEL,
@@ -150,7 +149,7 @@ app.post('/api/chat', async (req, res) => {
 
     if (!apiResponse.ok) {
       const errorBody = await apiResponse.text();
-      console.error(`[${new Date().toISOString()}] OpenRouter API error (${apiResponse.status}): ${errorBody}`);
+      console.error(`[${new Date().toISOString()}] Gemini API error (${apiResponse.status}): ${errorBody}`);
       return res.status(apiResponse.status).json({
         error: `AI service returned status ${apiResponse.status}. Please try again later.`,
       });
