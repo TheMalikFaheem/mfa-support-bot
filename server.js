@@ -6,14 +6,13 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-const HF_API_KEY = process.env.HF_API_KEY;
-const HF_API_URL = 'https://api-inference.huggingface.co/v1/chat/completions';
-const HF_MODEL = 'meta-llama/Llama-3.1-8B-Instruct';
+const API_KEY = process.env.OPENROUTER_API_KEY;
+const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
+const API_MODEL = 'meta-llama/llama-3.1-8b-instruct:free';
 
-if (!HF_API_KEY) {
-  console.error('❌ HF_API_KEY environment variable is not set!');
-  console.error('   Create a .env file with: HF_API_KEY=your_key_here');
-  console.error('   Get a free token at https://huggingface.co/settings/tokens');
+if (!API_KEY) {
+  console.error('❌ OPENROUTER_API_KEY environment variable is not set!');
+  console.error('   Create a .env file with: OPENROUTER_API_KEY=your_key_here');
   process.exit(1);
 }
 
@@ -132,30 +131,32 @@ app.post('/api/chat', async (req, res) => {
 
     console.log(`[${new Date().toISOString()}] POST /api/chat — user message: "${message.slice(0, 80)}"`);
 
-    // Call the HuggingFace Inference API
-    const hfResponse = await fetch(HF_API_URL, {
+    // Call the OpenRouter API
+    const apiResponse = await fetch(API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${HF_API_KEY}`,
+        Authorization: `Bearer ${API_KEY}`,
+        'HTTP-Referer': 'https://mfatools.one',
+        'X-Title': 'MFA Tools Chatbot',
       },
       body: JSON.stringify({
-        model: HF_MODEL,
+        model: API_MODEL,
         messages,
         temperature: 0.3,
         max_tokens: 500,
       }),
     });
 
-    if (!hfResponse.ok) {
-      const errorBody = await hfResponse.text();
-      console.error(`[${new Date().toISOString()}] HuggingFace API error (${hfResponse.status}): ${errorBody}`);
-      return res.status(hfResponse.status).json({
-        error: `AI service returned status ${hfResponse.status}. Please try again later.`,
+    if (!apiResponse.ok) {
+      const errorBody = await apiResponse.text();
+      console.error(`[${new Date().toISOString()}] OpenRouter API error (${apiResponse.status}): ${errorBody}`);
+      return res.status(apiResponse.status).json({
+        error: `AI service returned status ${apiResponse.status}. Please try again later.`,
       });
     }
 
-    const data = await hfResponse.json();
+    const data = await apiResponse.json();
 
     const reply = data?.choices?.[0]?.message?.content;
 
