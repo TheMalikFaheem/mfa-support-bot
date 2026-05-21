@@ -8,7 +8,7 @@ const PORT = process.env.PORT || 8080;
 
 const API_KEY = process.env.OPENROUTER_API_KEY;
 const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const API_MODEL = 'meta-llama/llama-3.1-8b-instruct:free';
+const API_MODEL = 'deepseek/deepseek-v4-flash:free';
 
 if (!API_KEY) {
   console.error('❌ OPENROUTER_API_KEY environment variable is not set!');
