@@ -6,13 +6,14 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const GROQ_MODEL = 'llama-3.3-70b-versatile';
+const HF_API_KEY = process.env.HF_API_KEY;
+const HF_API_URL = 'https://api-inference.huggingface.co/v1/chat/completions';
+const HF_MODEL = 'meta-llama/Llama-3.1-8B-Instruct';
 
-if (!GROQ_API_KEY) {
-  console.error('❌ GROQ_API_KEY environment variable is not set!');
-  console.error('   Create a .env file with: GROQ_API_KEY=your_key_here');
+if (!HF_API_KEY) {
+  console.error('❌ HF_API_KEY environment variable is not set!');
+  console.error('   Create a .env file with: HF_API_KEY=your_key_here');
+  console.error('   Get a free token at https://huggingface.co/settings/tokens');
   process.exit(1);
 }
 
@@ -122,7 +123,7 @@ app.post('/api/chat', async (req, res) => {
       return res.status(400).json({ error: '"history" must be an array of {role, content} objects.' });
     }
 
-    // Build the messages array for the Groq API
+    // Build the messages array for the HuggingFace API
     const messages = [
       { role: 'system', content: SYSTEM_PROMPT },
       ...(Array.isArray(history) ? history : []),
@@ -131,35 +132,35 @@ app.post('/api/chat', async (req, res) => {
 
     console.log(`[${new Date().toISOString()}] POST /api/chat — user message: "${message.slice(0, 80)}"`);
 
-    // Call the Groq API
-    const groqResponse = await fetch(GROQ_API_URL, {
+    // Call the HuggingFace Inference API
+    const hfResponse = await fetch(HF_API_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${GROQ_API_KEY}`,
+        Authorization: `Bearer ${HF_API_KEY}`,
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
+        model: HF_MODEL,
         messages,
         temperature: 0.3,
         max_tokens: 500,
       }),
     });
 
-    if (!groqResponse.ok) {
-      const errorBody = await groqResponse.text();
-      console.error(`[${new Date().toISOString()}] Groq API error (${groqResponse.status}): ${errorBody}`);
-      return res.status(groqResponse.status).json({
-        error: `Groq API returned status ${groqResponse.status}. Please try again later.`,
+    if (!hfResponse.ok) {
+      const errorBody = await hfResponse.text();
+      console.error(`[${new Date().toISOString()}] HuggingFace API error (${hfResponse.status}): ${errorBody}`);
+      return res.status(hfResponse.status).json({
+        error: `AI service returned status ${hfResponse.status}. Please try again later.`,
       });
     }
 
-    const data = await groqResponse.json();
+    const data = await hfResponse.json();
 
     const reply = data?.choices?.[0]?.message?.content;
 
     if (!reply) {
-      console.error(`[${new Date().toISOString()}] Unexpected Groq response structure:`, JSON.stringify(data));
+      console.error(`[${new Date().toISOString()}] Unexpected API response structure:`, JSON.stringify(data));
       return res.status(502).json({ error: 'Received an unexpected response from the AI service.' });
     }
 
